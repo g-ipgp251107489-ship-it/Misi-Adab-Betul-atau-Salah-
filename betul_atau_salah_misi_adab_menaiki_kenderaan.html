@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Betul Atau Salah: Misi Adab Menaiki Kenderaan</title>
+    <!-- Muat turun Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Muat turun Fon Google mesra kanak-kanak (Fredoka & Nunito) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* Gaya Asas & Tipografi */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 65%, #86efac 65%, #22c55e 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Animasi Awan Bergerak */
+        @keyframes driftCloud {
+            0% { transform: translateX(-150px); }
+            100% { transform: translateX(110vw); }
+        }
+
+        .cloud {
+            position: fixed;
+            opacity: 0.85;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .cloud-1 { top: 6%; animation: driftCloud 34s linear infinite; }
+        .cloud-2 { top: 18%; animation: driftCloud 48s linear infinite; animation-delay: -15s; transform: scale(0.75); }
+        .cloud-3 { top: 28%; animation: driftCloud 40s linear infinite; animation-delay: -28s; transform: scale(0.9); }
+
+        /* Animasi Kenderaan Terapung / Bergerak Ringan */
+        @keyframes bounceVehicle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        @keyframes flyPlane {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+
+        .animate-vehicle {
+            animation: bounceVehicle 2.2s ease-in-out infinite;
+        }
+
+        .animate-plane {
+            animation: flyPlane 3.2s ease-in-out infinite;
+        }
+
+        /* Animasi Maklum Balas Jawapan */
+        @keyframes popSuccess {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.08); }
+            70% { transform: scale(0.96); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-7px); }
+            80% { transform: translateX(7px); }
+        }
+
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(18px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .anim-pop {
+            animation: popSuccess 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .anim-shake {
+            animation: shakeError 0.45s ease-in-out;
+        }
+
+        .anim-card-enter {
+            animation: slideUpFade 0.4s ease-out forwards;
+        }
+
+        /* Gaya Butang 3D Kartun */
+        .btn-3d {
+            transition: all 0.15s ease;
+            position: relative;
+        }
+
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2) !important;
+        }
+
+        .btn-3d:disabled {
+            cursor: not-allowed;
+            opacity: 0.75;
+        }
+
+        .btn-green {
+            background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+            box-shadow: 0 6px 0 #15803d, 0 10px 15px rgba(22, 163, 74, 0.25);
+        }
+
+        .btn-red {
+            background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+            box-shadow: 0 6px 0 #b91c1c, 0 10px 15px rgba(220, 38, 38, 0.25);
+        }
+
+        .btn-yellow {
+            background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+            box-shadow: 0 6px 0 #a16207, 0 10px 15px rgba(234, 179, 8, 0.3);
+        }
+
+        .btn-blue {
+            background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+            box-shadow: 0 6px 0 #1d4ed8, 0 10px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        /* Kanvas Konfeti */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Jalan Raya Hiasan di Bawah */
+        .road-strip {
+            background-color: #334155;
+            border-top: 6px solid #facc15;
+            border-bottom: 6px solid #1e293b;
+        }
+
+        .road-lines {
+            background-image: linear-gradient(to right, #facc15 50%, transparent 50%);
+            background-size: 60px 6px;
+            background-repeat: repeat-x;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen relative">
+
+    <!-- Kanvas untuk Kesan Konfeti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Latar Belakang Awan Kartun SVG -->
+    <div class="cloud cloud-1" aria-hidden="true">
+        <svg width="140" height="70" viewBox="0 0 140 70" fill="none">
+            <path d="M35 60H110C123.807 60 135 48.8071 135 35C135 21.8415 124.835 11.0616 111.917 10.0736C106.489 4.0221 98.6416 0.2 89.9 0.2C76.2248 0.2 64.7939 9.61918 61.5529 22.3458C58.1333 20.8404 54.3515 20 50.375 20C35.2562 20 23 32.2562 23 47.375C23 48.2738 23.0434 49.1624 23.1282 50.0391C12.9114 50.6596 5 59.1376 5 69.5H35V60Z" fill="white"/>
+        </svg>
+    </div>
+    <div class="cloud cloud-2" aria-hidden="true">
+        <svg width="160" height="80" viewBox="0 0 140 70" fill="none">
+            <path d="M35 60H110C123.807 60 135 48.8071 135 35C135 21.8415 124.835 11.0616 111.917 10.0736C106.489 4.0221 98.6416 0.2 89.9 0.2C76.2248 0.2 64.7939 9.61918 61.5529 22.3458C58.1333 20.8404 54.3515 20 50.375 20C35.2562 20 23 32.2562 23 47.375C23 48.2738 23.0434 49.1624 23.1282 50.0391C12.9114 50.6596 5 59.1376 5 69.5H35V60Z" fill="white"/>
+        </svg>
+    </div>
+    <div class="cloud cloud-3" aria-hidden="true">
+        <svg width="120" height="60" viewBox="0 0 140 70" fill="none">
+            <path d="M35 60H110C123.807 60 135 48.8071 135 35C135 21.8415 124.835 11.0616 111.917 10.0736C106.489 4.0221 98.6416 0.2 89.9 0.2C76.2248 0.2 64.7939 9.61918 61.5529 22.3458C58.1333 20.8404 54.3515 20 50.375 20C35.2562 20 23 32.2562 23 47.375C23 48.2738 23.0434 49.1624 23.1282 50.0391C12.9114 50.6596 5 59.1376 5 69.5H35V60Z" fill="white"/>
+        </svg>
+    </div>
+
+    <!-- Bar Atas: Lencana Subjek & Butang Kawalan Audio -->
+    <header class="relative z-10 w-full max-w-4xl mx-auto px-4 pt-4 flex items-center justify-between">
+        <div class="inline-flex items-center gap-2 bg-white/95 backdrop-blur-sm px-4 py-2 rounded-full shadow-md border-2 border-blue-400">
+            <span class="text-xl">🕌</span>
+            <span class="font-display font-bold text-blue-800 text-sm sm:text-base tracking-wide">Pendidikan Islam Tahun 5</span>
+        </div>
+
+        <button id="sound-toggle-btn" onclick="toggleSound()" aria-label="Tukar Bunyi" class="btn-3d bg-yellow-300 hover:bg-yellow-200 text-yellow-950 font-bold px-3.5 py-2 rounded-full border-2 border-yellow-500 shadow-md flex items-center gap-1.5 text-sm sm:text-base">
+            <span id="sound-icon" class="text-lg">🔊</span>
+            <span id="sound-text" class="hidden sm:inline">Bunyi: Hidup</span>
+        </button>
+    </header>
+
+    <!-- Kandungan Utama Permainan -->
+    <main class="relative z-10 flex-grow flex items-center justify-center w-full max-w-3xl mx-auto px-4 py-4">
+
+        <!-- =========================================================
+             1. SKRIN MULA (START SCREEN)
+             ========================================================= -->
+        <section id="start-screen" class="w-full bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-yellow-400 p-6 sm:p-8 text-center anim-card-enter">
+            <!-- Ilustrasi Kapal Terbang di Langit -->
+            <div class="flex justify-center mb-2">
+                <div class="animate-plane">
+                    <!-- SVG Kartun Kapal Terbang -->
+                    <svg class="w-32 h-20 sm:w-40 sm:h-24" viewBox="0 0 220 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Sayap Belakang -->
+                        <path d="M45 55L25 25H48L72 55H45Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="3" stroke-linejoin="round"/>
+                        <!-- Badan Kapal Terbang -->
+                        <path d="M35 65C35 53 50 45 75 45H165C192 45 210 56 210 68C210 80 192 88 165 88H65C45 88 35 77 35 65Z" fill="#F8FAFC" stroke="#1E3A8A" stroke-width="3.5"/>
+                        <!-- Jalur Biru & Kuning -->
+                        <path d="M40 72H206C203 80 188 86 165 86H65C50 86 43 80 40 72Z" fill="#3B82F6"/>
+                        <rect x="46" y="68" width="156" height="4" fill="#FACC15"/>
+                        <!-- Tingkap Kokpit -->
+                        <path d="M172 51H188C196 51 202 56 204 62H172V51Z" fill="#38BDF8" stroke="#1E3A8A" stroke-width="2.5"/>
+                        <!-- Tingkap Penumpang -->
+                        <circle cx="80" cy="59" r="5" fill="#38BDF8" stroke="#1E3A8A" stroke-width="2"/>
+                        <circle cx="98" cy="59" r="5" fill="#38BDF8" stroke="#1E3A8A" stroke-width="2"/>
+                        <circle cx="116" cy="59" r="5" fill="#38BDF8" stroke="#1E3A8A" stroke-width="2"/>
+                        <circle cx="134" cy="59" r="5" fill="#38BDF8" stroke="#1E3A8A" stroke-width="2"/>
+                        <circle cx="152" cy="59" r="5" fill="#38BDF8" stroke="#1E3A8A" stroke-width="2"/>
+                        <!-- Sayap Utama -->
+                        <path d="M110 68L82 104H112L142 68H110Z" fill="#FACC15" stroke="#1E3A8A" stroke-width="3" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Tajuk Utama -->
+            <div class="inline-block bg-blue-600 text-yellow-300 font-display font-bold px-4 py-1 rounded-full text-sm sm:text-base mb-2 shadow">
+                KUIZ INTERAKTIF
+            </div>
+            <h1 class="font-display text-2xl sm:text-4xl md:text-5xl font-bold text-blue-900 leading-tight mb-3">
+                BETUL ATAU SALAH:<br>
+                <span class="text-green-600">MISI ADAB MENAIKI KENDERAAN</span>
+            </h1>
+
+            <p class="text-slate-600 font-semibold text-base sm:text-lg max-w-xl mx-auto mb-6">
+                Uji kefahaman kamu tentang adab-adab mulia dan doa ketika menaiki kenderaan. Jawab kesemua <span class="text-blue-700 font-extrabold">10 soalan</span> untuk mengumpul <span class="text-green-600 font-extrabold">100 markah</span>!
+            </p>
+
+            <!-- Ilustrasi Kartun Bas & Kereta -->
+            <div class="flex items-end justify-center gap-4 sm:gap-8 mb-7">
+                <!-- SVG Kartun Bas Sekolah -->
+                <div class="animate-vehicle" style="animation-delay: 0.2s;">
+                    <svg class="w-36 h-24 sm:w-44 sm:h-28" viewBox="0 0 220 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Badan Bas -->
+                        <rect x="15" y="25" width="185" height="80" rx="16" fill="#FACC15" stroke="#1E293B" stroke-width="4"/>
+                        <!-- Bumbung -->
+                        <path d="M35 25H180C185 25 188 20 182 18H38C32 20 30 25 35 25Z" fill="#FEF08A" stroke="#1E293B" stroke-width="3"/>
+                        <!-- Jalur Hijau -->
+                        <rect x="17" y="72" width="181" height="10" fill="#22C55E"/>
+                        <!-- Tingkap Bas -->
+                        <rect x="28" y="36" width="32" height="28" rx="6" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+                        <rect x="68" y="36" width="32" height="28" rx="6" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+                        <rect x="108" y="36" width="32" height="28" rx="6" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+                        <!-- Cermin Hadapan -->
+                        <path d="M148 36H182C187 36 190 40 190 45V64H148V36Z" fill="#7DD3FC" stroke="#1E293B" stroke-width="3"/>
+                        <!-- Lampu Hadapan -->
+                        <circle cx="195" cy="88" r="6" fill="#FEF08A" stroke="#1E293B" stroke-width="2.5"/>
+                        <!-- Roda -->
+                        <circle cx="58" cy="105" r="18" fill="#334155" stroke="#0F172A" stroke-width="4"/>
+                        <circle cx="58" cy="105" r="8" fill="#CBD5E1"/>
+                        <circle cx="158" cy="105" r="18" fill="#334155" stroke="#0F172A" stroke-width="4"/>
+                        <circle cx="158" cy="105" r="8" fill="#CBD5E1"/>
+                    </svg>
+                </div>
+
+                <!-- SVG Kartun Kereta -->
+                <div class="animate-vehicle" style="animation-delay: 0.6s;">
+                    <svg class="w-32 h-22 sm:w-40 sm:h-24" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Bahagian Atas Kereta -->
+                        <path d="M48 55L68 25H132L154 55H48Z" fill="#3B82F6" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+                        <!-- Tingkap Kereta -->
+                        <path d="M72 31H96V52H56L72 31Z" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+                        <path d="M104 31H128L144 52H104V31Z" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+                        <!-- Badan Bawah Kereta -->
+                        <rect x="18" y="53" width="164" height="40" rx="14" fill="#2563EB" stroke="#1E293B" stroke-width="4"/>
+                        <!-- Jalur Kuning -->
+                        <rect x="22" y="68" width="156" height="6" fill="#FACC15"/>
+                        <!-- Lampu -->
+                        <circle cx="175" cy="65" r="5" fill="#FEF08A" stroke="#1E293B" stroke-width="2"/>
+                        <!-- Roda -->
+                        <circle cx="56" cy="94" r="17" fill="#334155" stroke="#0F172A" stroke-width="4"/>
+                        <circle cx="56" cy="94" r="7" fill="#CBD5E1"/>
+                        <circle cx="144" cy="94" r="17" fill="#334155" stroke="#0F172A" stroke-width="4"/>
+                        <circle cx="144" cy="94" r="7" fill="#CBD5E1"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Butang MULA -->
+            <button onclick="startGame()" class="btn-3d btn-green text-white font-display text-2xl sm:text-3xl font-bold px-10 py-4 rounded-2xl border-2 border-green-800 tracking-wider inline-flex items-center gap-3 cursor-pointer">
+                <span>🚀</span>
+                <span>MULA</span>
+            </button>
+        </section>
+
+        <!-- =========================================================
+             2. SKRIN PERMAINAN (QUIZ SCREEN)
+             ========================================================= -->
+        <section id="quiz-screen" class="hidden w-full bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-blue-500 p-5 sm:p-8 anim-card-enter">
+            
+            <!-- Bar Status: Nombor Soalan, Bar Kemajuan & Skor -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div class="bg-blue-100 border-2 border-blue-400 text-blue-900 font-display font-bold px-4 py-1.5 rounded-2xl text-base sm:text-lg">
+                    <span id="question-counter">Soalan 1/10</span>
+                </div>
+
+                <div class="bg-yellow-100 border-2 border-yellow-400 text-yellow-900 font-display font-bold px-4 py-1.5 rounded-2xl text-base sm:text-lg flex items-center gap-1.5">
+                    <span>⭐</span>
+                    <span id="score-display">Skor: 0</span>
+                </div>
+            </div>
+
+            <!-- Bar Kemajuan Visual -->
+            <div class="w-full bg-slate-200 h-3.5 rounded-full overflow-hidden mb-5 border border-slate-300">
+                <div id="progress-bar" class="bg-gradient-to-r from-green-400 to-emerald-500 h-full transition-all duration-500 rounded-full" style="width: 10%;"></div>
+            </div>
+
+            <!-- Ilustrasi Kenderaan Dinamik Mengikut Soalan -->
+            <div id="vehicle-illustration" class="flex justify-center mb-4">
+                <!-- Diisi secara dinamik oleh JavaScript -->
+            </div>
+
+            <!-- Kad Pernyataan Soalan -->
+            <div id="question-card" class="bg-gradient-to-b from-blue-50 to-sky-100 border-3 border-blue-300 rounded-2xl p-5 sm:p-7 mb-6 text-center shadow-inner min-h-[140px] flex items-center justify-center">
+                <p id="question-text" class="font-display text-xl sm:text-2xl md:text-3xl font-semibold text-slate-800 leading-snug">
+                    Membaca doa sebelum menaiki kenderaan merupakan salah satu adab menaiki kenderaan.
+                </p>
+            </div>
+
+            <!-- Butang Jawapan BETUL & SALAH -->
+            <div id="answer-buttons" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <button id="btn-betul" onclick="checkAnswer(true)" class="btn-3d btn-green text-white font-display text-2xl sm:text-3xl font-bold py-4 sm:py-5 px-6 rounded-2xl border-2 border-green-800 flex items-center justify-center gap-3 cursor-pointer">
+                    <span class="bg-white/25 w-10 h-10 rounded-full flex items-center justify-center text-2xl">✔</span>
+                    <span>BETUL</span>
+                </button>
+
+                <button id="btn-salah" onclick="checkAnswer(false)" class="btn-3d btn-red text-white font-display text-2xl sm:text-3xl font-bold py-4 sm:py-5 px-6 rounded-2xl border-2 border-red-800 flex items-center justify-center gap-3 cursor-pointer">
+                    <span class="bg-white/25 w-10 h-10 rounded-full flex items-center justify-center text-2xl">✖</span>
+                    <span>SALAH</span>
+                </button>
+            </div>
+
+            <!-- Kotak Maklum Balas Serta-Merta -->
+            <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 border-3 mb-5 transition-all">
+                <div class="flex items-start gap-3">
+                    <div id="feedback-icon" class="text-3xl sm:text-4xl flex-shrink-0 mt-0.5">🎉</div>
+                    <div>
+                        <h3 id="feedback-title" class="font-display text-lg sm:text-xl font-bold mb-1">
+                            Tahniah! Jawapan anda betul!
+                        </h3>
+                        <p id="feedback-desc" class="text-sm sm:text-base font-semibold leading-relaxed">
+                            Penerangan ringkas di sini.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Butang SETERUSNYA -->
+            <div id="next-container" class="hidden text-center">
+                <button id="btn-next" onclick="nextQuestion()" class="btn-3d btn-blue text-white font-display text-xl sm:text-2xl font-bold px-8 py-3.5 rounded-2xl border-2 border-blue-900 inline-flex items-center gap-2 cursor-pointer">
+                    <span id="next-btn-text">SETERUSNYA</span>
+                    <span>➡️</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             3. SKRIN KEPUTUSAN AKHIR (RESULT SCREEN)
+             ========================================================= -->
+        <section id="result-screen" class="hidden w-full bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-green-500 p-6 sm:p-8 text-center anim-card-enter">
+            <div id="result-badge" class="text-6xl sm:text-7xl mb-3 animate-bounce">🏆</div>
+
+            <h2 class="font-display text-2xl sm:text-4xl font-bold text-blue-900 mb-2">
+                MISI SELESAI!
+            </h2>
+
+            <p id="result-message" class="text-green-700 font-display text-lg sm:text-2xl font-semibold mb-6">
+                Syabas! Kamu sangat memahami adab menaiki kenderaan!
+            </p>
+
+            <!-- Paparan Kad Markah Keseluruhan -->
+            <div class="bg-gradient-to-b from-yellow-100 to-amber-100 border-4 border-yellow-400 rounded-3xl p-5 sm:p-6 max-w-md mx-auto mb-6 shadow-md">
+                <p class="text-amber-900 font-bold uppercase tracking-wider text-sm mb-1">Jumlah Markah Kamu</p>
+                <div class="font-display text-5xl sm:text-6xl font-bold text-blue-700 mb-2">
+                    <span id="final-score">100</span><span class="text-2xl sm:text-3xl text-slate-500">/100</span>
+                </div>
+                <div class="inline-block bg-white px-4 py-1.5 rounded-full border-2 border-amber-300 text-slate-700 font-bold text-sm sm:text-base">
+                    Jawapan Betul: <span id="correct-count" class="text-green-600 font-extrabold">10</span> daripada 10 soalan
+                </div>
+            </div>
+
+            <!-- Barisan Ilustrasi 3 Kenderaan -->
+            <div class="flex justify-center items-center gap-4 text-3xl sm:text-4xl mb-6">
+                <span>🚗</span>
+                <span>🚌</span>
+                <span>✈️</span>
+            </div>
+
+            <!-- Butang MAIN SEMULA -->
+            <button onclick="restartGame()" class="btn-3d btn-yellow text-yellow-950 font-display text-xl sm:text-2xl font-bold px-8 py-4 rounded-2xl border-2 border-yellow-600 inline-flex items-center gap-2.5 cursor-pointer">
+                <span>🔄</span>
+                <span>MAIN SEMULA</span>
+            </button>
+        </section>
+
+    </main>
+
+    <!-- Hiasan Jalan Raya di Bahagian Bawah Skrin -->
+    <footer class="relative z-10 w-full mt-4">
+        <div class="road-strip h-10 sm:h-12 w-full flex items-center">
+            <div class="road-lines w-full h-1.5"></div>
+        </div>
+        <div class="bg-slate-800 text-slate-300 text-center text-xs py-1.5 px-2">
+            Permainan Pembelajaran Interaktif • Pendidikan Islam Tahun 5
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         SKRIP LOGIK PERMAINAN, SVG & KESAN BUNYI
+         ========================================================= -->
+    <script>
+        // ==========================================
+        // 1. DATA 10 SOALAN & PENERANGAN
+        // ==========================================
+        const questions = [
+            {
+                statement: "Membaca doa sebelum menaiki kenderaan merupakan salah satu adab menaiki kenderaan.",
+                answer: true,
+                explanation: "Membaca doa dapat memohon perlindungan dan keselamatan daripada Allah SWT sepanjang perjalanan.",
+                vehicle: "car"
+            },
+            {
+                statement: "Kita boleh berebut-rebut ketika menaiki bas.",
+                answer: false,
+                explanation: "Jawapan yang tepat ialah SALAH. Kita hendaklah beratur dengan tertib dan tidak berebut-rebut demi keselamatan bersama.",
+                vehicle: "bus"
+            },
+            {
+                statement: "Kita hendaklah membaca Bismillah sebelum menaiki kenderaan.",
+                answer: true,
+                explanation: "Memulakan setiap perbuatan dan perjalanan dengan kalimah Bismillah membawa keberkatan.",
+                vehicle: "plane"
+            },
+            {
+                statement: "Mengganggu pemandu ketika memandu merupakan adab yang baik.",
+                answer: false,
+                explanation: "Jawapan yang tepat ialah SALAH. Mengganggu pemandu boleh menghilangkan fokus mereka dan membahayakan keselamatan semua penumpang.",
+                vehicle: "car"
+            },
+            {
+                statement: "Kita disunatkan membaca doa menaiki kenderaan sebagai tanda mengingati Allah SWT.",
+                answer: true,
+                explanation: "Sentiasa mengingati Allah SWT menjadikan hati kita tenang serta dilindungi sepanjang perjalanan.",
+                vehicle: "plane"
+            },
+            {
+                statement: "Kita hendaklah menjaga kebersihan kenderaan yang digunakan.",
+                answer: true,
+                explanation: "Menjaga kebersihan adalah sebahagian daripada iman dan memberi keselesaan kepada semua penumpang.",
+                vehicle: "bus"
+            },
+            {
+                statement: "Kita boleh membuang sampah keluar dari tingkap kenderaan.",
+                answer: false,
+                explanation: "Jawapan yang tepat ialah SALAH. Membuang sampah dari kenderaan mencemarkan alam sekitar dan boleh membahayakan pengguna jalan raya lain.",
+                vehicle: "car"
+            },
+            {
+                statement: "Antara lafaz dalam doa menaiki kenderaan ialah \"Subhanallazi sakhkhara lana haza\".",
+                answer: true,
+                explanation: "Lafaz ini bermaksud \"Maha Suci Tuhan yang telah memudahkan kenderaan ini untuk kami\".",
+                vehicle: "plane"
+            },
+            {
+                statement: "Kita tidak perlu mengucapkan syukur kepada Allah SWT atas kemudahan kenderaan yang diberikan.",
+                answer: false,
+                explanation: "Jawapan yang tepat ialah SALAH. Kita wajib bersyukur atas nikmat kenderaan yang memudahkan urusan perjalanan kita.",
+                vehicle: "bus"
+            },
+            {
+                statement: "Kita hendaklah bertolak ansur dan menghormati penumpang lain ketika menaiki kenderaan.",
+                answer: true,
+                explanation: "Sikap bertolak ansur dan hormat-menghormati mewujudkan suasana harmoni semasa dalam perjalanan.",
+                vehicle: "bus"
+            }
+        ];
+
+        // ==========================================
+        // 2. ASET ILUSTRASI SVG KENDERAAN
+        // ==========================================
+        const vehicleSVGs = {
+            car: `
+                <div class="animate-vehicle inline-flex flex-col items-center">
+                    <svg class="w-28 h-16 sm:w-32 sm:h-20" viewBox="0 0 200 120" fill="none">
+                        <path d="M48 55L68 25H132L154 55H48Z" fill="#3B82F6" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+                        <path d="M72 31H96V52H56L72 31Z" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+                        <path d="M104 31H128L144 52H104V31Z" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+                        <rect x="18" y="53" width="164" height="40" rx="14" fill="#2563EB" stroke="#1E293B" stroke-width="4"/>
+                        <rect x="22" y="68" width="156" height="6" fill="#FACC15"/>
+                        <circle cx="175" cy="65" r="5" fill="#FEF08A" stroke="#1E293B" stroke-width="2"/>
+                        <circle cx="56" cy="94" r="17" fill="#334155" stroke="#0F172A" stroke-width="4"/>
+                        <circle cx="56" cy="94" r="7" fill="#CBD5E1"/>
+                        <circle cx="144" cy="94" r="17" fill="#334155" stroke="#0F172A" stroke-width="4"/>
+                        <circle cx="144" cy="94" r="7" fill="#CBD5E1"/>
+                    </svg>
+                </div>
+            `,
+            bus: `
+                <div class="animate-vehicle inline-flex flex-col items-center">
+                    <svg class="w-32 h-16 sm:w-36 sm:h-20" viewBox="0 0 220 130" fill="none">
+                        <rect x="15" y="25" width="185" height="80" rx="16" fill="#FACC15" stroke="#1E293B" stroke-width="4"/>
+                        <rect x="17" y="72" width="181" height="10" fill="#22C55E"/>
+                        <rect x="28" y="36" width="32" height="28" rx="6" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+                        <rect x="68" y="36" width="32" height="28" rx="6" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+                        <rect x="108" y="36" width="32" height="28" rx="6" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+                        <path d="M148 36H182C187 36 190 40 190 45V64H148V36Z" fill="#7DD3FC" stroke="#1E293B" stroke-width="3"/>
+                        <circle cx="195" cy="88" r="6" fill="#FEF08A" stroke="#1E293B" stroke-width="2.5"/>
+                        <circle cx="58" cy="105" r="18" fill="#334155" stroke="#0F172A" stroke-width="4"/>
+                        <circle cx="58" cy="105" r="8" fill="#CBD5E1"/>
+                        <circle cx="158" cy="105" r="18" fill="#334155" stroke="#0F172A" stroke-width="4"/>
+                        <circle cx="158" cy="105" r="8" fill="#CBD5E1"/>
+                    </svg>
+                </div>
+            `,
+            plane: `
+                <div class="animate-plane inline-flex flex-col items-center">
+                    <svg class="w-32 h-16 sm:w-36 sm:h-20" viewBox="0 0 220 120" fill="none">
+                        <path d="M45 55L25 25H48L72 55H45Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="3" stroke-linejoin="round"/>
+                        <path d="M35 65C35 53 50 45 75 45H165C192 45 210 56 210 68C210 80 192 88 165 88H65C45 88 35 77 35 65Z" fill="#F8FAFC" stroke="#1E3A8A" stroke-width="3.5"/>
+                        <path d="M40 72H206C203 80 188 86 165 86H65C50 86 43 80 40 72Z" fill="#22C55E"/>
+                        <rect x="46" y="68" width="156" height="4" fill="#FACC15"/>
+                        <path d="M172 51H188C196 51 202 56 204 62H172V51Z" fill="#38BDF8" stroke="#1E3A8A" stroke-width="2.5"/>
+                        <circle cx="85" cy="59" r="5" fill="#38BDF8" stroke="#1E3A8A" stroke-width="2"/>
+                        <circle cx="105" cy="59" r="5" fill="#38BDF8" stroke="#1E3A8A" stroke-width="2"/>
+                        <circle cx="125" cy="59" r="5" fill="#38BDF8" stroke="#1E3A8A" stroke-width="2"/>
+                        <circle cx="145" cy="59" r="5" fill="#38BDF8" stroke="#1E3A8A" stroke-width="2"/>
+                        <path d="M110 68L82 104H112L142 68H110Z" fill="#FACC15" stroke="#1E3A8A" stroke-width="3" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            `
+        };
+
+        // ==========================================
+        // 3. PEMBOLEH UBAH KEADAAN PERMAINAN (STATE)
+        // ==========================================
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let correctAnswersCount = 0;
+        let hasAnswered = false;
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        // Rujukan Elemen DOM
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+
+        const questionCounter = document.getElementById('question-counter');
+        const scoreDisplay = document.getElementById('score-display');
+        const progressBar = document.getElementById('progress-bar');
+        const vehicleIllustration = document.getElementById('vehicle-illustration');
+        const questionCard = document.getElementById('question-card');
+        const questionText = document.getElementById('question-text');
+
+        const btnBetul = document.getElementById('btn-betul');
+        const btnSalah = document.getElementById('btn-salah');
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackDesc = document.getElementById('feedback-desc');
+
+        const nextContainer = document.getElementById('next-container');
+        const nextBtnText = document.getElementById('next-btn-text');
+
+        // ==========================================
+        // 4. SISTEM KESAN BUNYI (WEB AUDIO API)
+        // ==========================================
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    audioCtx = new AudioContext();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const text = document.getElementById('sound-text');
+            if (soundEnabled) {
+                icon.textContent = '🔊';
+                text.textContent = 'Bunyi: Hidup';
+                playSound('click');
+            } else {
+                icon.textContent = '🔇';
+                text.textContent = 'Bunyi: Senyap';
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(680, now + 0.08);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'correct') {
+                    // Melodi ceria 3 nota naik
+                    const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
+                    notes.forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'triangle';
+                        o.frequency.setValueAtTime(freq, now + idx * 0.09);
+                        g.gain.setValueAtTime(0.2, now + idx * 0.09);
+                        g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.09 + 0.25);
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.start(now + idx * 0.09);
+                        o.stop(now + idx * 0.09 + 0.25);
+                    });
+                } else if (type === 'wrong') {
+                    // Nada lembut turun
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(320, now);
+                    osc.frequency.linearRampToValueAtTime(220, now + 0.28);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'finish') {
+                    // Fanfare tamat
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'triangle';
+                        o.frequency.setValueAtTime(freq, now + idx * 0.12);
+                        g.gain.setValueAtTime(0.22, now + idx * 0.12);
+                        g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.12 + 0.35);
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.start(now + idx * 0.12);
+                        o.stop(now + idx * 0.12 + 0.35);
+                    });
+                }
+            } catch (e) {
+                // Abaikan ralat audio jika pelayar menyekat
+            }
+        }
+
+        // ==========================================
+        // 5. FUNGSI ALIRAN PERMAINAN
+        // ==========================================
+        function startGame() {
+            playSound('click');
+            currentQuestionIndex = 0;
+            score = 0;
+            correctAnswersCount = 0;
+            hasAnswered = false;
+
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            hasAnswered = false;
+            const currentQ = questions[currentQuestionIndex];
+
+            // Kemas kini teks status & bar kemajuan
+            questionCounter.textContent = `Soalan ${currentQuestionIndex + 1}/${questions.length}`;
+            scoreDisplay.textContent = `Skor: ${score}`;
+            const progressPercent = ((currentQuestionIndex + 1) / questions.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            // Papar ilustrasi kenderaan & soalan
+            vehicleIllustration.innerHTML = vehicleSVGs[currentQ.vehicle] || vehicleSVGs.car;
+            questionText.textContent = currentQ.statement;
+
+            // Reset animasi kad soalan
+            questionCard.classList.remove('anim-pop', 'anim-shake');
+            void questionCard.offsetWidth; // Trigger reflow
+
+            // Aktifkan semula butang jawapan
+            btnBetul.disabled = false;
+            btnSalah.disabled = false;
+            btnBetul.classList.remove('ring-4', 'ring-yellow-400', 'opacity-50');
+            btnSalah.classList.remove('ring-4', 'ring-yellow-400', 'opacity-50');
+
+            // Sembunyikan kotak maklum balas & butang seterusnya
+            feedbackBox.classList.add('hidden');
+            nextContainer.classList.add('hidden');
+        }
+
+        function checkAnswer(userChoice) {
+            if (hasAnswered) return; // Elak klik berganda
+            hasAnswered = true;
+
+            const currentQ = questions[currentQuestionIndex];
+            const isCorrect = (userChoice === currentQ.answer);
+
+            // Kunci kedua-dua butang jawapan
+            btnBetul.disabled = true;
+            btnSalah.disabled = true;
+
+            // Serlahkan butang yang dipilih
+            if (userChoice === true) {
+                btnBetul.classList.add('ring-4', 'ring-yellow-400');
+                btnSalah.classList.add('opacity-50');
+            } else {
+                btnSalah.classList.add('ring-4', 'ring-yellow-400');
+                btnBetul.classList.add('opacity-50');
+            }
+
+            // Sediakan paparan maklum balas
+            feedbackBox.classList.remove(
+                'hidden',
+                'bg-green-100', 'border-green-500', 'text-green-900',
+                'bg-red-100', 'border-red-500', 'text-red-900',
+                'anim-card-enter'
+            );
+            void feedbackBox.offsetWidth;
+            feedbackBox.classList.add('anim-card-enter');
+
+            if (isCorrect) {
+                // Jawapan Betul
+                score += 10;
+                correctAnswersCount += 1;
+                scoreDisplay.textContent = `Skor: ${score}`;
+
+                playSound('correct');
+                launchMiniConfetti();
+
+                questionCard.classList.add('anim-pop');
+                feedbackBox.classList.add('bg-green-100', 'border-green-500', 'text-green-900');
+                feedbackIcon.textContent = '🎉';
+                feedbackTitle.textContent = 'Tahniah! Jawapan anda betul!';
+                feedbackDesc.textContent = `+10 Markah! ${currentQ.explanation}`;
+            } else {
+                // Jawapan Salah
+                playSound('wrong');
+
+                questionCard.classList.add('anim-shake');
+                feedbackBox.classList.add('bg-red-100', 'border-red-500', 'text-red-900');
+                feedbackIcon.textContent = '💡';
+                feedbackTitle.textContent = 'Kurang tepat! Cuba teliti semula.';
+                feedbackDesc.textContent = currentQ.explanation;
+            }
+
+            // Tukar teks butang jika ini soalan terakhir
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtnText.textContent = 'LIHAT KEPUTUSAN';
+            } else {
+                nextBtnText.textContent = 'SETERUSNYA';
+            }
+
+            // Papar butang SETERUSNYA
+            nextContainer.classList.remove('hidden');
+            nextContainer.classList.add('anim-card-enter');
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            playSound('finish');
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('correct-count').textContent = correctAnswersCount;
+
+            const resultBadge = document.getElementById('result-badge');
+            const resultMessage = document.getElementById('result-message');
+
+            // Mesej penghargaan mengikut tahap markah
+            if (score >= 80) {
+                resultBadge.textContent = '🏆';
+                resultMessage.textContent = 'Cemerlang! Kamu murid yang sangat beradab dan berilmu!';
+                launchMiniConfetti(80);
+            } else if (score >= 50) {
+                resultBadge.textContent = '🌟';
+                resultMessage.textContent = 'Bagus! Teruskan mengamalkan adab menaiki kenderaan dalam kehidupan seharian.';
+                launchMiniConfetti(40);
+            } else {
+                resultBadge.textContent = '📘';
+                resultMessage.textContent = 'Usaha yang baik! Mari ulang kaji dan cuba lagi untuk mendapat markah lebih tinggi.';
+            }
+        }
+
+        function restartGame() {
+            startGame();
+        }
+
+        // ==========================================
+        // 6. KESAN KONFETI RINGKAS (CANVAS)
+        // ==========================================
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let confettiPieces = [];
+        let animationFrameId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function launchMiniConfetti(count = 35) {
+            const colors = ['#22c55e', '#3b82f6', '#facc15', '#f97316', '#ec4899'];
+            for (let i = 0; i < count; i++) {
+                confettiPieces.push({
+                    x: canvas.width / 2 + (Math.random() - 0.5) * 200,
+                    y: canvas.height / 2,
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: (Math.random() - 1) * 14 - 4,
+                    size: Math.random() * 8 + 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rotation: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 12,
+                    life: 90
+                });
+            }
+            if (!animationFrameId) {
+                animateConfetti();
+            }
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            confettiPieces.forEach((p, index) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.45; // Graviti
+                p.rotation += p.vRot;
+                p.life--;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                ctx.restore();
+
+                if (p.life <= 0) {
+                    confettiPieces.splice(index, 1);
+                }
+            });
+
+            if (confettiPieces.length > 0) {
+                animationFrameId = requestAnimationFrame(animateConfetti);
+            } else {
+                animationFrameId = null;
+            }
+        }
+    </script>
+</body>
+</html>
